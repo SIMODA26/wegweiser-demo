@@ -1,0 +1,1025 @@
+@import url("tokens.css?v=20261208_shadow");
+
+/* ==========================================================================
+   Paracelsus Wegweiser Widget (Shadow-DOM-isoliert)
+   Farbwelt: Lebensgrün (#123e40), Aktivtürkis (#95c8ba), Balancebeige (#cdc9c1)
+   Typografie: RB Rational Neue (geladen im Host-Dokument über @font-face)
+   ========================================================================== */
+
+:host {
+  all: initial;
+  font-family: var(--font-brand, "RB Rational Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif);
+  color: var(--gruen, #123e40);
+  line-height: 1.4;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:host,
+:root {
+  --pc-lebensgruen: #123e40;
+  --pc-aktivtuerkis: #95c8ba;
+  --pc-petrol-tief: #073136;
+  --pc-salbeigruen: #3f6f6b;
+  --pc-salbei-label: #4c6e6c;
+  --pc-balancebeige: #cdc9c1;
+  --pc-reinweiss: #ffffff;
+  --pc-rot-notruf: #d32f2f;
+
+  --gruen: #123e40;
+  --petrol: #073136;
+  --tuerkis: #95c8ba;
+  --salbei: #3f6f6b;
+  --salbei-label: #4c6e6c;
+  --beige: #cdc9c1;
+  --grau: #979fa1;
+  --weiss: #ffffff;
+
+  --radius-karte: 28px;
+  --radius-pille: 9999px;
+  --pc-radius-modal: 36px;
+  --pc-radius-bubble: 24px;
+  --pc-radius-dock: 32px;
+  --pc-radius-pill: 9999px;
+
+  --pc-glass-header-bg: rgba(255, 255, 255, 0.86);
+  --pc-glass-dock-bg: rgba(255, 255, 255, 0.96);
+  --pc-glass-card-bg: rgba(255, 255, 255, 0.98);
+  --pc-glass-blur-dock: blur(24px) saturate(160%);
+
+  --pc-shadow-launcher:
+    0 12px 38px rgba(7, 49, 54, 0.35),
+    0 0 24px rgba(149, 200, 186, 0.28),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.35);
+  --pc-shadow-launcher-hover:
+    0 16px 44px rgba(7, 49, 54, 0.45),
+    0 0 32px rgba(149, 200, 186, 0.45),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.5);
+
+  --ease-edel: cubic-bezier(0.4, 0, 0.2, 1);
+  --font-brand: "RB Rational Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+#paracelsusWidgetRoot,
+#paracelsusWidgetRoot input,
+#paracelsusWidgetRoot button,
+#paracelsusWidgetRoot select,
+#paracelsusWidgetRoot textarea,
+#paracelsusWidgetRoot p,
+#paracelsusWidgetRoot span,
+#paracelsusWidgetRoot h4,
+#paracelsusWidgetRoot a,
+#paracelsusWidgetRoot label,
+#paracelsusWidgetRoot div,
+#paracelsusWidgetRoot li {
+  font-family: var(--font-brand);
+}
+
+strong, b {
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Floating Launcher Button
+   ========================================================================== */
+.paracelsus-chat-launcher {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2147483000;
+  background: linear-gradient(135deg, #123e40 0%, #073136 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--weiss);
+  border: 1.5px solid rgba(149, 200, 186, 0.5);
+  border-radius: var(--pc-radius-pill);
+  padding: 10px 22px 10px 12px;
+  box-shadow: var(--pc-shadow-launcher);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.28s var(--ease-edel), opacity 0.25s ease, visibility 0.25s ease, box-shadow 0.28s var(--ease-edel), border-color 0.2s ease;
+}
+
+.paracelsus-chat-launcher.chat-open {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px) scale(0.9);
+}
+
+.paracelsus-chat-launcher:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: var(--tuerkis);
+  box-shadow: var(--pc-shadow-launcher-hover);
+}
+
+.launcher-icon-wrap {
+  width: 42px;
+  height: 42px;
+  background: rgba(149, 200, 186, 0.25);
+  border: 1.5px solid var(--tuerkis);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 0 16px rgba(149, 200, 186, 0.35);
+}
+
+.launcher-icon-wrap img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 4px rgba(149, 200, 186, 0.6));
+}
+
+.launcher-text-wrap {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.launcher-label {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--weiss);
+  line-height: 1.2;
+  letter-spacing: -0.1px;
+}
+
+.launcher-sublabel {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--tuerkis);
+}
+
+/* ==========================================================================
+   Chat Drawer Window (Frosted Glass Popup)
+   ========================================================================== */
+.paracelsus-chat-window {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 400px;
+  height: 620px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 48px);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: var(--pc-radius-modal);
+  box-shadow:
+    0 24px 64px -12px rgba(7, 49, 54, 0.28),
+    0 8px 24px -4px rgba(18, 62, 64, 0.12),
+    0 0 48px rgba(149, 200, 186, 0.18),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 2147483001;
+  transform-origin: bottom right;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease, visibility 0.28s;
+  color: var(--gruen);
+}
+
+.paracelsus-chat-window.closed {
+  transform: scale(0.92) translateY(24px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Header */
+.pc-header {
+  background: var(--pc-glass-header-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--gruen);
+  padding: 16px 20px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(18, 62, 64, 0.08);
+}
+
+.pc-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pc-brand-p {
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, var(--gruen) 0%, var(--petrol) 100%);
+  border: 1.5px solid rgba(149, 200, 186, 0.75);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  box-shadow: 0 4px 14px rgba(18, 62, 64, 0.25), 0 0 16px rgba(149, 200, 186, 0.4);
+}
+
+.pc-brand-p::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(149, 200, 186, 0.45) 0%, rgba(18, 62, 64, 0.25) 65%, transparent 100%);
+  filter: blur(8px);
+  z-index: 0;
+  animation: ambientAura 4s ease-in-out infinite alternate;
+}
+
+@keyframes ambientAura {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  100% { transform: scale(1.15); opacity: 1.0; }
+}
+
+.pc-brand-p img {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 4px rgba(149, 200, 186, 0.6));
+}
+
+.pc-brand-p img,
+.launcher-icon-wrap img {
+  transform: translate(6%, 4%);
+}
+
+.pc-header-info h4 {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  line-height: 1.2;
+  color: var(--gruen);
+  margin: 0;
+}
+
+.pc-header-info span {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--salbei);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.pc-header-info span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background-color: #27ae60;
+  box-shadow: 0 0 8px #27ae60;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.pc-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pc-font-btn {
+  background: #ffffff;
+  border: 1.5px solid rgba(18, 62, 64, 0.22);
+  border-radius: var(--pc-radius-pill);
+  box-shadow: 0 2px 6px rgba(18, 62, 64, 0.08);
+  color: var(--gruen);
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pc-font-btn:hover {
+  border-color: var(--gruen);
+  box-shadow: 0 4px 10px rgba(18, 62, 64, 0.16);
+  transform: translateY(-1px);
+}
+
+.pc-close-btn {
+  background: var(--gruen);
+  color: var(--weiss);
+  border: 1px solid rgba(149, 200, 186, 0.4);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(18, 62, 64, 0.25);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0;
+}
+
+.pc-close-btn:hover {
+  background: var(--petrol);
+  border-color: var(--tuerkis);
+  transform: scale(1.08) rotate(90deg);
+  box-shadow: 0 6px 18px rgba(7, 49, 54, 0.4);
+}
+
+/* ==========================================================================
+   Safety & Legal Banner
+   ========================================================================== */
+.pc-safety-banner {
+  background: rgba(149, 200, 186, 0.14);
+  border: 1px solid rgba(149, 200, 186, 0.3);
+  border-radius: 18px;
+  margin: 10px 16px 4px;
+  padding: 6px 12px;
+  font-size: 11px;
+  color: #3e5e5f;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pc-safety-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pc-legal-badge {
+  font-size: 10.5px;
+  color: #436364;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: default;
+}
+
+.pc-emergency-badge {
+  background-color: #d32f2f;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pille);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  box-shadow: 0 2px 6px rgba(211, 47, 47, 0.3);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.pc-emergency-badge:hover {
+  background-color: #b71c1c;
+  transform: scale(1.04);
+}
+
+/* ==========================================================================
+   Messages Area & Bubbles
+   ========================================================================== */
+.pc-messages-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px;
+  /* Bildzeichen groß und mittig wie im Website-Banner: Lebensgrün, leicht transparent, mit Schimmer in Aktivtürkis.
+     Der Grund bleibt weiß. Das Bild ist so hoch wie der Bereich und läuft oben und unten weich aus, deshalb gibt es keine Kante. */
+  background: url("../assets/hintergrund_p.webp") no-repeat 50% 0 / auto 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@keyframes messageSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pc-msg {
+  max-width: 88%;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  border-radius: var(--pc-radius-bubble);
+  padding: 13px 17px;
+  animation: messageSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  overflow-wrap: break-word;
+}
+
+.pc-msg ul {
+  margin-top: 10px;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.pc-msg li {
+  margin-bottom: 4px;
+}
+
+.pc-msg.bot {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--gruen);
+  align-self: flex-start;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 20px rgba(18, 62, 64, 0.10), 0 1px 3px rgba(0, 0, 0, 0.04);
+  border-bottom-left-radius: 8px;
+}
+
+.pc-msg.user {
+  background: linear-gradient(135deg, #123e40 0%, #0d3032 100%);
+  color: var(--weiss);
+  align-self: flex-end;
+  border-bottom-right-radius: 8px;
+  font-weight: 500;
+  border: 1px solid rgba(149, 200, 186, 0.3);
+  box-shadow: 0 4px 16px rgba(18, 62, 64, 0.22);
+}
+
+/* Notfallkarte: ruhig, schmaler roter Rand links */
+.pc-msg.emergency-box {
+  background: var(--pc-glass-card-bg);
+  border: 1.5px solid rgba(18, 62, 64, 0.25);
+  border-left: 4px solid var(--pc-rot-notruf);
+  color: var(--pc-lebensgruen);
+  width: 100%;
+  max-width: 100%;
+  border-radius: var(--pc-radius-bubble);
+  box-shadow: 0 4px 16px rgba(18, 62, 64, 0.08);
+}
+
+.pc-emergency-head {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pc-lebensgruen);
+  margin-bottom: 6px;
+}
+
+.pc-emergency-lead {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.pc-emergency-call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  background-color: #ffffff;
+  color: #b71c1c;
+  border: 1.5px solid var(--pc-rot-notruf);
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: none;
+  padding: 8px 18px;
+  border-radius: var(--radius-pille);
+  transition: background-color 0.2s ease;
+}
+
+.pc-emergency-call-btn:hover,
+.pc-emergency-call-btn:focus-visible {
+  background-color: #fdecec;
+}
+
+/* Clinic Match Card */
+.pc-clinic-card {
+  margin-top: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(149, 200, 186, 0.8);
+  border-radius: 20px;
+  padding: 14px 16px;
+  box-shadow: 0 6px 20px rgba(18, 62, 64, 0.06);
+}
+
+.pc-clinic-header {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+
+.pc-clinic-badge {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--gruen);
+  color: var(--weiss);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.pc-clinic-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--gruen);
+}
+
+.pc-clinic-location {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--salbei);
+}
+
+.pc-clinic-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pc-btn-primary {
+  background: linear-gradient(135deg, var(--tuerkis) 0%, #7dbba9 100%);
+  color: var(--gruen);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 12px;
+  padding: 7px 16px;
+  border-radius: var(--radius-pille);
+  box-shadow: 0 4px 12px rgba(149, 200, 186, 0.4);
+  transition: all 0.2s;
+  display: inline-block;
+}
+
+.pc-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(149, 200, 186, 0.6);
+}
+
+.pc-phone-label {
+  font-size: 11.5px;
+  color: #4b6667;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pc-maps-link {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--salbei);
+  text-decoration: none;
+  background: rgba(149, 200, 186, 0.15);
+  padding: 4px 10px;
+  border-radius: var(--radius-pille);
+  transition: all 0.2s ease;
+}
+
+.pc-maps-link:hover {
+  background-color: var(--tuerkis);
+  color: var(--gruen);
+}
+
+/* ==========================================================================
+   Action Chips (Flex-Wrap: vollständig lesbar auf Desktop und Mobil)
+   ========================================================================== */
+.pc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.pc-chip {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(18, 62, 64, 0.25);
+  color: var(--gruen);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 7px 13px;
+  border-radius: 18px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(18, 62, 64, 0.04);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.pc-chip:hover {
+  background: #ffffff;
+  border-color: var(--tuerkis);
+  color: var(--gruen);
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 14px rgba(149, 200, 186, 0.45);
+}
+
+.pc-chip-hidden {
+  display: none;
+}
+
+.pc-chip-more {
+  background: rgba(149, 200, 186, 0.16);
+  border-style: dashed;
+  border-color: rgba(18, 62, 64, 0.38);
+  color: var(--gruen);
+}
+
+/* ==========================================================================
+   Floating Glass Input Dock
+   ========================================================================== */
+.pc-input-bar {
+  background: var(--pc-glass-dock-bg);
+  backdrop-filter: var(--pc-glass-blur-dock);
+  -webkit-backdrop-filter: var(--pc-glass-blur-dock);
+  border: 1.5px solid rgba(149, 200, 186, 0.45);
+  box-shadow:
+    0 4px 20px rgba(18, 62, 64, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  border-radius: var(--pc-radius-dock);
+  margin: 8px 14px 14px;
+  padding: 6px 8px 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.pc-input-bar:focus-within {
+  border-color: var(--gruen);
+  box-shadow: 0 0 0 3px rgba(149, 200, 186, 0.35), 0 6px 20px rgba(18, 62, 64, 0.08);
+  background: #ffffff;
+}
+
+.pc-input-bar input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  font-size: 13.5px;
+  color: var(--gruen);
+  padding: 6px 4px;
+}
+
+.pc-input-bar input::placeholder {
+  color: var(--salbei-label);
+  opacity: 1;
+}
+
+.pc-dock-btn,
+.pc-voice-btn {
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--salbei);
+  transition: all 0.2s ease;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.pc-dock-btn:hover,
+.pc-voice-btn:hover {
+  background: rgba(149, 200, 186, 0.2);
+  color: var(--gruen);
+  transform: scale(1.06);
+}
+
+.pc-voice-btn.recording {
+  color: #d32f2f;
+  animation: pulseRecording 1.2s infinite ease-in-out;
+}
+
+@keyframes pulseRecording {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.2); opacity: 0.6; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.pc-send-btn {
+  background: linear-gradient(135deg, var(--gruen) 0%, var(--petrol) 100%);
+  color: var(--weiss);
+  border: 1px solid rgba(149, 200, 186, 0.4);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(18, 62, 64, 0.35), 0 0 10px rgba(149, 200, 186, 0.25);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+
+.pc-send-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 20px rgba(7, 49, 54, 0.45), 0 0 14px rgba(149, 200, 186, 0.45);
+}
+
+.pc-send-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* ==========================================================================
+   Quellen, TTS, Feedback & Hinweise
+   ========================================================================== */
+.pc-grounded-meta {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(18, 62, 64, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.pc-sources-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pc-source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--gruen);
+  border: 1px solid rgba(149, 200, 186, 0.65);
+  border-radius: 9999px;
+  padding: 2px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.pc-source-pill:hover {
+  background: var(--gruen);
+  color: var(--weiss);
+  border-color: var(--gruen);
+}
+
+.pc-tts-btn {
+  background: none;
+  border: none;
+  color: var(--salbei);
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.pc-tts-btn:hover,
+.pc-tts-btn[aria-pressed="true"] {
+  color: var(--gruen);
+  background: rgba(149, 200, 186, 0.25);
+}
+
+.pc-feedback-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(18, 62, 64, 0.1);
+  font-size: 11px;
+  color: var(--salbei);
+}
+
+.pc-feedback-bar span {
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.pc-feedback-btn {
+  background: none;
+  border: none;
+  color: var(--gruen);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 5px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+  text-decoration: underline;
+  text-decoration-color: rgba(18, 62, 64, 0.25);
+  text-underline-offset: 2px;
+}
+
+.pc-feedback-btn:hover {
+  background: rgba(149, 200, 186, 0.25);
+  text-decoration-color: var(--gruen);
+}
+
+.pc-feedback-thanks {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--salbei);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pc-ki-hinweis,
+.pc-datenhinweis {
+  font-size: 11px;
+  line-height: 1.35;
+  opacity: 0.78;
+  margin-top: 8px;
+}
+
+.pc-msg.pc-typing {
+  opacity: 0.6;
+  letter-spacing: 3px;
+  animation: pcTippen 1s ease-in-out infinite alternate;
+}
+
+@keyframes pcTippen {
+  from { opacity: 0.35; }
+  to { opacity: 0.8; }
+}
+
+/* ==========================================================================
+   Schriftgröße (A+ / A++ / A) & Barrierefreiheit
+   ========================================================================== */
+.font-size-large .pc-msg {
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+.font-size-large .pc-chip {
+  font-size: 13.5px;
+  padding: 8px 15px;
+}
+
+.font-size-large .pc-input-bar input {
+  font-size: 16px;
+}
+
+.font-size-xlarge .pc-msg {
+  font-size: 17.5px;
+  line-height: 1.65;
+}
+
+.font-size-xlarge .pc-chip {
+  font-size: 15px;
+  padding: 10px 17px;
+}
+
+.font-size-xlarge .pc-input-bar input {
+  font-size: 17.5px;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--tuerkis);
+  outline-offset: 2px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Mobile & Reduced Motion
+   ========================================================================== */
+@media (max-width: 768px) {
+  .paracelsus-chat-launcher {
+    bottom: 16px;
+    right: 16px;
+    padding: 8px 16px 8px 10px;
+  }
+
+  .paracelsus-chat-window {
+    top: auto;
+    bottom: 16px;
+    right: 16px;
+    left: auto;
+    width: min(380px, calc(100vw - 32px));
+    height: min(560px, calc(100dvh - 80px));
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 80px);
+    border-radius: 30px;
+    border: 1px solid rgba(18, 62, 64, 0.15);
+    box-shadow: 0 16px 40px rgba(7, 49, 54, 0.35);
+  }
+
+  .pc-msg {
+    max-width: 92%;
+  }
+
+  /* Hinweiszeile darf umbrechen, statt neben dem Notruf abgeschnitten zu werden */
+  .pc-safety-left {
+    white-space: normal;
+  }
+
+  .pc-legal-badge {
+    line-height: 1.3;
+  }
+
+  .pc-emergency-badge {
+    flex-shrink: 0;
+  }
+
+  .pc-header {
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+
+  .pc-input-bar {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .pc-input-bar input,
+  .font-size-large .pc-input-bar input {
+    font-size: 16px;
+  }
+
+  .font-size-xlarge .pc-input-bar input {
+    font-size: 17.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-brand-p::before,
+  .pc-msg.pc-typing {
+    animation: none;
+  }
+  .paracelsus-chat-window,
+  .paracelsus-chat-launcher,
+  .pc-chip,
+  .pc-send-btn,
+  .pc-close-btn,
+  .pc-dock-btn {
+    transition: none;
+    animation: none;
+  }
+}
